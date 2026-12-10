@@ -1,0 +1,123 @@
+{
+  "schema_version": "1.0.0",
+  "purpose": "Maps website menu selections and customer-entered prices to database menu codes, item codes, and size codes.",
+  "submission_contract": {
+    "menu_code": "The selected menu's database code.",
+    "price_groups": "One client price is submitted per group and applies to every database item in that group.",
+    "size_codes": "S5 and S7 represent 16 oz and 22 oz; O10 represents a standard Classic Cocktail serving."
+  },
+  "submission_payload_template": {
+    "subscription_id": "<customer_subscription_id>",
+    "menu_code": "<selected_menu_code>",
+    "price_groups": [
+      {
+        "group_id": "<pricing_group_id>",
+        "applies_to_item_codes": ["<database_item_code>"],
+        "prices": [
+          { "size_code": "S5", "price": 4.99 },
+          { "size_code": "S7", "price": 5.99 }
+        ]
+      }
+    ]
+  },
+  "menu_selections": [
+    { "selection_id": "express", "display_name": "Express", "menu_code": "A0", "pricing_components": ["express_core"] },
+    { "selection_id": "express_with_cocktail", "display_name": "Express + Cocktail", "menu_code": "A0C", "pricing_components": ["express_core", "soju_cocktails"] },
+    { "selection_id": "signature", "display_name": "Signature", "menu_code": "A0T-NL", "pricing_components": ["signature_craft_core"] },
+    { "selection_id": "signature_with_tea_latte", "display_name": "Signature + Tea Latte", "menu_code": "A0T", "pricing_components": ["signature_craft_core", "signature_tea_lattes"] },
+    { "selection_id": "signature_with_tea_latte_and_cocktail", "display_name": "Signature + Tea Latte + Cocktail", "menu_code": "A0TC", "pricing_components": ["signature_craft_core", "signature_tea_lattes", "soju_cocktails"] },
+    { "selection_id": "signature_with_cocktail", "display_name": "Signature + Cocktail", "menu_code": "A0TC-NL", "pricing_components": ["signature_craft_core", "soju_cocktails"] },
+    { "selection_id": "craft", "display_name": "Craft", "menu_code": "A0T+", "pricing_components": ["signature_craft_core", "craft_tea_lattes"] },
+    { "selection_id": "classic_cocktail", "display_name": "Classic Cocktail", "menu_code": "C", "pricing_components": ["classic_cocktails"] }
+  ],
+  "pricing_components": {
+    "express_core": {
+      "customer_size_codes": { "16_oz": "S5", "22_oz": "S7" },
+      "price_groups": [
+        { "group_id": "mango_passionfruit_refresher", "client_label": "Mango Passionfruit Refresher", "database_items": [{ "item_name": "Mango Passionfruit Refresher", "item_code": "00LT000001012" }] },
+        { "group_id": "tropical_fruit_refresher", "client_label": "Tropical Fruit Refresher", "database_items": [{ "item_name": "Tropical Fruit Refresher", "item_code": "00LT000001015" }] },
+        { "group_id": "peach_citrus_refresher", "client_label": "Peach Citrus Refresher", "database_items": [{ "item_name": "Peach Cirtus Refresher", "item_code": "00LT000001013" }] },
+        { "group_id": "strawberry_peach_refresher", "client_label": "Strawberry Peach Refresher", "database_items": [{ "item_name": "Strawberry Peach Refresher", "item_code": "00LT000001011" }] },
+        { "group_id": "double_berry_refresher", "client_label": "Double Berry Refresher", "database_items": [{ "item_name": "Double Berry Refresher", "item_code": "00LT000001014" }] },
+        { "group_id": "passionfruit_lemonade", "client_label": "Passionfruit Lemonade", "database_items": [{ "item_name": "Passionfruit Lemonade", "item_code": "00LT000001010" }] },
+        { "group_id": "mango_lemonade", "client_label": "Mango Lemonade", "database_items": [{ "item_name": "Mango Lemonade", "item_code": "00LT000001008" }] },
+        { "group_id": "peach_lemonade", "client_label": "Peach Lemonade", "database_items": [{ "item_name": "Peach Lemonade", "item_code": "00LT000001009" }] },
+        { "group_id": "strawberry_lemonade", "client_label": "Strawberry Lemonade", "database_items": [{ "item_name": "Strawberry Lemonade", "item_code": "00LT000001007" }] },
+        { "group_id": "blueberry_lemonade", "client_label": "Blueberry Lemonade", "database_items": [{ "item_name": "Blueberry Lemonade", "item_code": "00LT000001006" }] },
+        { "group_id": "house_lemonade", "client_label": "House Lemonade", "database_items": [{ "item_name": "House Lemonade", "item_code": "00LT000001001" }] }
+      ]
+    },
+    "signature_craft_core": {
+      "customer_size_codes": { "16_oz": "S5", "22_oz": "S7" },
+      "price_groups": [
+        { "group_id": "mango_passionfruit_refresher", "client_label": "Mango Passionfruit Refresher", "database_items": [{ "item_name": "Mango Passionfruit Refresher", "item_code": "00LT000001012" }, { "item_name": "Mango Passionfruit Tea Refresher", "item_code": "01LT000001012" }] },
+        { "group_id": "tropical_fruit_refresher", "client_label": "Tropical Fruit Refresher", "database_items": [{ "item_name": "Tropical Fruit Refresher", "item_code": "00LT000001015" }, { "item_name": "Tropical Fruit Tea Refresher", "item_code": "01LT000001015" }] },
+        { "group_id": "peach_citrus_refresher", "client_label": "Peach Citrus Refresher", "database_items": [{ "item_name": "Peach Cirtus Refresher", "item_code": "00LT000001013" }, { "item_name": "Peach Cirtus Tea Refresher", "item_code": "01LT000001013" }] },
+        { "group_id": "strawberry_peach_refresher", "client_label": "Strawberry Peach Refresher", "database_items": [{ "item_name": "Strawberry Peach Refresher", "item_code": "00LT000001011" }, { "item_name": "Strawberry Peach Tea Refresher", "item_code": "01LT000001011" }] },
+        { "group_id": "double_berry_refresher", "client_label": "Double Berry Refresher", "database_items": [{ "item_name": "Double Berry Refresher", "item_code": "00LT000001014" }, { "item_name": "Double Berry Tea Refresher", "item_code": "01LT000001014" }] },
+        { "group_id": "passionfruit_lemonade", "client_label": "Passionfruit Lemonade", "database_items": [{ "item_name": "Passionfruit Lemonade", "item_code": "00LT000001010" }, { "item_name": "Passionfruit Lemon Tea", "item_code": "01LT000001010" }] },
+        { "group_id": "mango_lemonade", "client_label": "Mango Lemonade", "database_items": [{ "item_name": "Mango Lemonade", "item_code": "00LT000001008" }, { "item_name": "Mango Lemon Tea", "item_code": "01LT000001008" }] },
+        { "group_id": "peach_lemonade", "client_label": "Peach Lemonade", "database_items": [{ "item_name": "Peach Lemonade", "item_code": "00LT000001009" }, { "item_name": "Peach Lemon Tea", "item_code": "01LT000001009" }] },
+        { "group_id": "strawberry_lemonade", "client_label": "Strawberry Lemonade", "database_items": [{ "item_name": "Strawberry Lemonade", "item_code": "00LT000001007" }, { "item_name": "Strawberry Lemon Tea", "item_code": "01LT000001007" }] },
+        { "group_id": "blueberry_lemonade", "client_label": "Blueberry Lemonade", "database_items": [{ "item_name": "Blueberry Lemonade", "item_code": "00LT000001006" }, { "item_name": "Blueberry Lemon Tea", "item_code": "01LT000001006" }] },
+        { "group_id": "house_lemonade", "client_label": "House Lemonade", "database_items": [{ "item_name": "House Lemonade", "item_code": "00LT000001001" }, { "item_name": "Lemon Green Tea", "item_code": "01LT000001001" }] }
+      ]
+    },
+    "signature_tea_lattes": {
+      "customer_size_codes": { "16_oz": "S5", "22_oz": "S7" },
+      "price_groups": [
+        { "group_id": "jasmine_tea_latte", "client_label": "Jasmine Green Tea Latte", "database_items": [{ "item_name": "Jasmine Tea Latte", "item_code": "00TL020100002" }] },
+        { "group_id": "strawberry_tea_latte", "client_label": "Strawberry Tea Latte", "database_items": [{ "item_name": "Strawberry Tea Latte", "item_code": "01TL020101006" }] },
+        { "group_id": "mango_tea_latte", "client_label": "Mango Tea Latte", "database_items": [{ "item_name": "Mango Tea Latte", "item_code": "01TL020101005" }] },
+        { "group_id": "peach_tea_latte", "client_label": "Peach Tea Latte", "database_items": [{ "item_name": "Peach Tea Latte", "item_code": "01TL020101014" }] }
+      ]
+    },
+    "craft_tea_lattes": {
+      "customer_size_codes": { "16_oz": "S5", "22_oz": "S7" },
+      "price_groups": [
+        { "group_id": "brown_sugar_tea_latte", "client_label": "Brown Sugar Tea Latte", "database_items": [{ "item_name": "Brown Sugar Tea Latte", "item_code": "00TL010100001" }] },
+        { "group_id": "jasmine_tea_latte", "client_label": "Jasmine Tea Latte", "database_items": [{ "item_name": "Jasmine Tea Latte", "item_code": "00TL020100002" }] },
+        { "group_id": "brown_sugar_fresh_milk", "client_label": "Brown Sugar Fresh Milk", "database_items": [{ "item_name": "Brown Sugar Fresh Milk", "item_code": "00TL000100007" }] },
+        { "group_id": "strawberry_tea_latte", "client_label": "Strawberry Tea Latte", "database_items": [{ "item_name": "Strawberry Tea Latte", "item_code": "01TL020101006" }] },
+        { "group_id": "mango_tea_latte", "client_label": "Mango Tea Latte", "database_items": [{ "item_name": "Mango Tea Latte", "item_code": "01TL020101005" }] },
+        { "group_id": "peach_tea_latte", "client_label": "Peach Tea Latte", "database_items": [{ "item_name": "Peach Tea Latte", "item_code": "01TL020101014" }] },
+        { "group_id": "matcha_latte", "client_label": "Matcha Latte", "database_items": [{ "item_name": "Matcha Latte", "item_code": "00TL020100003" }] },
+        { "group_id": "taro_tea_latte", "client_label": "Taro Tea Latte", "database_items": [{ "item_name": "Taro Tea Latte", "item_code": "00TL020100004" }] },
+        { "group_id": "thai_tea_latte", "client_label": "Thai Tea Latte", "database_items": [{ "item_name": "Thai Tea Latte", "item_code": "00TL010100008" }] }
+      ]
+    },
+    "soju_cocktails": {
+      "customer_size_codes": { "standard": "S5" },
+      "price_groups": [
+        { "group_id": "lemonade_soju", "client_label": "Lemonade Soju", "database_items": [{ "item_name": "Soju Lemonade", "item_code": "00CT000001024" }] },
+        { "group_id": "strawberry_lemonade_soju", "client_label": "Strawberry Lemonade Soju", "database_items": [{ "item_name": "Strawberry Soju Lemonade", "item_code": "00CT000001025" }] },
+        { "group_id": "mango_passionfruit_soju", "client_label": "Mango Passionfruit Soju", "database_items": [{ "item_name": "Mango Passionfruit Soju", "item_code": "00CT000001026" }] },
+        { "group_id": "double_berry_soju", "client_label": "Double Berry Soju", "database_items": [{ "item_name": "Double Berry Soju", "item_code": "00CT000001027" }] },
+        { "group_id": "peach_citrus_soju", "client_label": "Peach Citrus Soju", "database_items": [{ "item_name": "Peach Citrus Soju", "item_code": "00CT000001028" }] },
+        { "group_id": "tropical_soju", "client_label": "Tropical Soju", "database_items": [{ "item_name": "Tropical Soju", "item_code": "00CT000001029" }] }
+      ]
+    },
+    "classic_cocktails": {
+      "customer_size_codes": { "standard": "O10" },
+      "price_groups": [
+        { "group_id": "vodka_soda", "client_label": "Vodka Soda", "database_items": [{ "item_name": "Vodka Soda", "item_code": "00CT000000007" }] },
+        { "group_id": "whisky_highball", "client_label": "Whisky Highball", "database_items": [{ "item_name": "Whisky Highball", "item_code": "00CT000000009" }] },
+        { "group_id": "tequila_highball", "client_label": "Tequila Highball", "database_items": [{ "item_name": "Tequila Highball", "item_code": "00CT000000010" }] },
+        { "group_id": "americano", "client_label": "Americano", "database_items": [{ "item_name": "Americano", "item_code": "00CT000000018" }] },
+        { "group_id": "tom_collins", "client_label": "Tom Collins", "database_items": [{ "item_name": "Tom Collins", "item_code": "00CT000001008" }] },
+        { "group_id": "sweet_martini", "client_label": "Sweet Martini", "database_items": [{ "item_name": "Sweet Martini", "item_code": "00CT000000015" }] },
+        { "group_id": "old_fashioned", "client_label": "Old Fashioned", "database_items": [{ "item_name": "Old Fashioned", "item_code": "00CT000000020" }] },
+        { "group_id": "negroni", "client_label": "Negroni", "database_items": [{ "item_name": "Negroni", "item_code": "00CT000000016" }] },
+        { "group_id": "boulevardier", "client_label": "Boulevardier", "database_items": [{ "item_name": "Boulevardier", "item_code": "00CT000000017" }] },
+        { "group_id": "bourbon_sidecar", "client_label": "Bourbon Sidecar", "database_items": [{ "item_name": "Bourbon Sidecar", "item_code": "00CT000001019" }] },
+        { "group_id": "whisky_sour", "client_label": "Whisky Sour", "database_items": [{ "item_name": "Whisky Sour", "item_code": "00CT000001011" }] },
+        { "group_id": "gin_sour", "client_label": "Gin Sour", "database_items": [{ "item_name": "Gin Sour", "item_code": "00CT000001012" }] },
+        { "group_id": "daiquiri", "client_label": "Daiquiri", "database_items": [{ "item_name": "Daiquiri", "item_code": "00CT000001013" }] },
+        { "group_id": "margarita", "client_label": "Margarita", "database_items": [{ "item_name": "Margarita", "item_code": "00CT000001014" }] },
+        { "group_id": "tequila_sunrise", "client_label": "Tequila Sunrise", "database_items": [{ "item_name": "Tequila Sunrise", "item_code": "00CT000001021" }] },
+        { "group_id": "campari_soda", "client_label": "Campari & Soda", "database_items": [{ "item_name": "Campari & Soda", "item_code": "00CT000000022" }] },
+        { "group_id": "vermouth_soda", "client_label": "Vermouth Soda", "database_items": [{ "item_name": "Vermouth Soda", "item_code": "00CT000000023" }] }
+      ]
+    }
+  }
+}
