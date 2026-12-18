@@ -38,13 +38,49 @@
     </style>
     <style>
       .drink-image { display:block; flex:0 0 42px; width:42px; height:42px; border-radius:8px; object-fit:cover; object-position:center; background:#f4f6f4; }
-      .drink-menu-thumb { object-position:center top; }
+
       .combo-minimum { color:#7b5d1d; font-size:.76rem; font-weight:750; }
+      .size-choice button.active::after { content:" ✓"; }
+      .subscription-card h1 { max-width:100%; }
+      .subscription-card .chosen-menu strong { text-align:right; }
+      .subscription-card .chosen-menu span { flex-shrink:0; }
+      .price-review td:first-child { overflow-wrap:anywhere; }
+      .price-input:invalid, input[aria-invalid="true"] { border-color:var(--danger); }
+      .customize-row.invalid { color:var(--danger); }
+      .verify-check input, .check input { flex-shrink:0; }
+      .subscription-card, .combo-field { min-width:0; }
+      .detail-row strong { overflow-wrap:anywhere; text-align:right; }
+      .chosen-toppings { margin:8px 0; color:#414e44; font-size:.9rem; line-height:1.5; }
+      .subscription-card .chosen-menu { margin-bottom:12px; }
+      .subscription-card .field-label { margin-top:24px; }
+      .price-review { font-size:.87rem; margin:14px 0; }
+      .price-review summary { cursor:pointer; font-weight:700; color:var(--green-deep); }
+      .price-review table { width:100%; border-collapse:collapse; font-variant-numeric:tabular-nums; }
+      .price-review td { padding:8px 0; border-bottom:1px solid #eee; }
+      .price-review td:last-child { text-align:right; padding-left:8px; min-width:105px; }
+      .overwrite { background:#fff5df; color:#61461a; padding:12px; border-radius:8px; }
+      .lookup-status.pending { color:var(--green-deep); }
+      .lookup-status:empty { display:none; }
+      .subscription-card .help { margin-bottom:16px; }
+      .form-actions button { min-width:0; }
+      #submission-result .primary { margin-top:20px; }
+      .topping-card:focus-within { outline:2px solid var(--green-deep); }
+      .topping-count.invalid { color:var(--danger); }
+      @media(max-width:620px) {
+        .form-actions button { padding:8px 12px; }
+        .subscription-screen { grid-template-columns:minmax(0,1fr); }
+        .subscription-card { padding:22px; }
+        .bottom-bar { padding-bottom:max(14px,env(safe-area-inset-bottom)); }
+        .selector { padding-bottom:205px; }
+        .drink-price,.compact-price,.subscription-input,.combo-field select { font-size:16px; }
+      }
     </style>
   </head>
   <body>
     <main id="menu-page" class="selector">
-      <div class="topline"><h1>Choose your menu</h1><button class="close" type="button" aria-label="Close menu selector">×</button></div>
+      <div class="topline"><h1>Choose your menu</h1></div>
+      <noscript>Enable JavaScript to select a menu and submit your prices.</noscript>
+      <p id="load-error" class="validation-message is-hidden" role="alert"></p>
       <p class="eyebrow">Choose a menu, then tailor its add-ons</p>
       <section class="menu-layout" aria-label="Menu options">
         <div class="plan-list">
@@ -57,22 +93,22 @@
       </section>
     </main>
     <div id="image-modal" class="image-modal is-hidden" role="dialog" aria-modal="true" aria-label="Full menu preview"><div class="image-modal-card"><button id="modal-close" class="modal-close" type="button" aria-label="Close full menu preview">×</button><img id="modal-image" src="" alt=""></div></div>
-    <footer id="bottom-bar" class="bottom-bar"><div class="confirm-copy"><strong>Selected: <span id="selected-menu">Express</span></strong><label class="check"><input id="acknowledge" type="checkbox"><span>I understand my menu can’t be changed once confirmed.</span></label></div><button id="confirm" class="confirm" type="button" disabled>Confirm Express</button></footer>
+    <footer id="bottom-bar" class="bottom-bar"><div class="confirm-copy"><strong>Selected: <span id="selected-menu">Express</span></strong><label class="check"><input id="acknowledge" type="checkbox"><span>I understand that SiPod will lock my menu after review.</span></label></div><button id="confirm" class="confirm" type="button" disabled>Continue with Express</button></footer>
     <section id="toppings-screen" class="toppings-screen is-hidden" aria-labelledby="toppings-title">
       <div class="toppings-wrap">
-        <div class="toppings-top"><div><p class="step">Step 2 of 4</p><h1 id="toppings-title">Would you like to offer toppings?</h1><p class="toppings-intro">Choose the toppings you plan to sell, then set one customer-facing price that will apply to every selected topping.</p></div><div class="chosen-menu"><span>Selected menu</span><strong id="toppings-menu">Menu Exp</strong></div></div>
+        <div class="toppings-top"><div><p class="step">Step 2 of 5</p><h1 id="toppings-title">Would you like to offer toppings?</h1><p class="toppings-intro">Choose the toppings you plan to sell, then set one customer-facing price that will apply to every selected topping.</p></div><div class="chosen-menu"><span>Selected menu</span><strong id="toppings-menu">Menu Exp</strong></div></div>
         <div class="offer-choice" role="radiogroup" aria-label="Offer toppings"><label><input type="radio" name="offer-toppings" value="yes"><span>Yes, offer toppings</span></label><label><input type="radio" name="offer-toppings" value="no" checked><span>No toppings for now</span></label></div>
         <div id="toppings-config" class="toppings-config is-hidden">
           <div id="topping-grid" class="topping-grid" aria-label="Available toppings"></div>
-          <aside class="price-panel"><h2>Unified topping price</h2><p>This price applies to each topping selected above.</p><label class="field-label" for="topping-price">Price per topping</label><div class="price-input-wrap"><b>$</b><input id="topping-price" class="price-input" type="number" min="0" step="0.01" inputmode="decimal" value="1.00"></div><p id="topping-count" class="topping-count">Choose up to 2 toppings.</p></aside>
+          <aside class="price-panel"><h2>Unified topping price</h2><p>This price applies to each topping selected above.</p><label class="field-label" for="topping-price">Price per topping</label><div class="price-input-wrap"><b>$</b><input id="topping-price" max="999.99" class="price-input" type="number" min="0" step="0.01" inputmode="decimal" value="1.00"></div><p id="topping-count" class="topping-count" aria-live="polite">Choose up to 2 toppings.</p></aside>
         </div>
         <div class="toppings-actions"><button id="back-to-menu-from-toppings" class="secondary" type="button">Back</button><button id="continue-to-pricing" class="primary" type="button">Continue</button></div>
       </div>
     </section>
     <section id="drink-pricing-screen" class="drink-pricing-screen is-hidden" aria-labelledby="drink-pricing-title">
       <div class="drink-pricing-wrap">
-        <p id="pricing-step" class="step">Step 3 of 4</p><h1 id="drink-pricing-title">Set up drink sizes &amp; pricing</h1><p class="toppings-intro">Select the cup sizes you’ll sell. Recommended prices are pre-filled by category; expand a category to customize individual drinks.</p>
-        <div class="size-choice" aria-label="Selected sizes"><button type="button" data-size="16">16 oz only</button><button type="button" data-size="22">22 oz only</button><button type="button" data-size="both" class="active">Both sizes ✓</button></div>
+        <p id="pricing-step" class="step">Step 3 of 5</p><h1 id="drink-pricing-title">Set up drink sizes &amp; pricing</h1><p class="toppings-intro">Select the cup sizes you’ll sell. Recommended prices are pre-filled by category; expand a category to customize individual drinks.</p>
+        <div class="size-choice" aria-label="Selected sizes"><button type="button" data-size="16">16 oz only</button><button type="button" data-size="22">22 oz only</button><button type="button" data-size="both" class="active">Both sizes</button></div>
         <h2 style="margin:0 0 7px;font-size:1.18rem">Set the price for your drinks</h2><p class="pricing-intro">Prices can be adjusted by category or for an individual drink.</p>
         <div id="category-list" class="category-list" aria-label="Drink categories"></div><p id="pricing-validation" class="validation-message" role="status" aria-live="polite"></p>
         <div class="pricing-actions"><button id="back-to-toppings" class="secondary" type="button">Back</button><button id="continue-to-combo" class="primary" type="button">Continue</button></div>
@@ -81,160 +117,38 @@
     <section id="combo-screen" class="combo-screen is-hidden" aria-labelledby="combo-title">
       <div class="combo-wrap"><p id="combo-step" class="step">Step 4 of 5</p><h1 id="combo-title">Would you like to offer a combo?</h1><p class="toppings-intro">Combos are a simple way to encourage larger orders. Start with a recommended drink, or tailor the drink, size, and promotional price.</p>
         <div class="offer-choice" role="radiogroup" aria-label="Offer a combo"><label><input id="offer-combo-yes" type="radio" name="offer-combo" value="yes" checked><span>Yes, offer a combo</span></label><label><input id="offer-combo-no" type="radio" name="offer-combo" value="no"><span>No combo for now</span></label></div><p id="combo-unavailable" class="combo-unavailable is-hidden">This menu does not include eligible non-alcoholic drinks for a combo promotion.</p>
-        <div id="combo-config" class="combo-card"><img class="combo-visual" src="assets/combo/combo-meal-drink.png" alt="Combo promotion: crispy chicken meal with fries and passionfruit lemon tea"><h2>Combo drink</h2><p id="combo-description">Recommended: add a 22 oz Passionfruit Lemon Tea for $3.99.</p><div class="combo-config"><label class="combo-field">Drink<select id="combo-drink"></select></label><label class="combo-field">Cup size<select id="combo-size"><option value="16">16 oz</option><option value="22" selected>22 oz</option></select></label><label class="combo-field">Combo price<input id="combo-price" type="number" min="2.99" step="0.01" inputmode="decimal" value="3.99"></label></div><p class="combo-recommendation">You can replace the recommended drink with any drink on this menu, and edit the size or price at any time.</p><p id="combo-validation" class="validation-message" role="status" aria-live="polite"></p></div>
+        <div id="combo-config" class="combo-card"><img class="combo-visual" src="assets/combo/combo-meal-drink.png" alt="Combo promotion: crispy chicken meal with fries and passionfruit lemon tea"><h2>Combo drink</h2><p id="combo-description">Recommended: add a 22 oz Passionfruit Lemon Tea for $3.99.</p><div class="combo-config"><label class="combo-field">Drink<select id="combo-drink"></select></label><label class="combo-field">Cup size<select id="combo-size"><option value="16">16 oz</option><option value="22" selected>22 oz</option></select></label><label class="combo-field">Combo price<input id="combo-price" max="999.99" type="number" min="2.99" step="0.01" inputmode="decimal" value="3.99"><small class="combo-minimum">Min. $2.99</small></label></div><p class="combo-recommendation">This price will apply to every sale of the selected drink in this size, including orders without a meal.</p><p id="combo-validation" class="validation-message" role="status" aria-live="polite"></p></div>
         <div class="combo-actions"><button id="back-to-pricing" class="secondary" type="button">Back</button><button id="continue-to-subscription" class="primary" type="button">Continue</button></div>
       </div>
     </section>
     <section id="subscription-screen" class="subscription-screen is-hidden" aria-labelledby="subscription-title">
       <form id="subscription-form" class="subscription-card">
-        <p id="subscription-step" class="step">Final step · 4 of 4</p><h1 id="subscription-title">Verify your Subscription ID</h1><p class="intro">Enter your Subscription ID to confirm the store and email before submitting your menu choice.</p>
+        <p id="subscription-step" class="step">Final step · 4 of 4</p><h1 id="subscription-title">Check your store</h1><p class="intro">Review your prices and enter your six-digit subscription ID. We’ll show partial store details for privacy.</p>
         <div class="chosen-menu"><span>Selected menu</span><strong id="submission-menu">Express</strong></div>
         <p id="submission-toppings" class="chosen-toppings is-hidden"></p>
         <p id="submission-pricing" class="chosen-toppings"></p><p id="submission-combo" class="chosen-toppings"></p>
-        <label class="field-label" for="subscription-id">Subscription ID</label><div class="query-row"><input id="subscription-id" class="subscription-input" name="subscriptionId" type="text" autocomplete="off" placeholder="e.g. 123456" required aria-describedby="subscription-help"><button id="lookup-subscription" class="query-button" type="button">Find subscription</button></div>
+        <details class="price-review" id="price-review">
+          <summary>Review drink prices</summary>
+          <table aria-label="Final drink prices"><tbody id="price-review-rows"></tbody></table>
+        </details>
+        <label class="field-label" for="subscription-id">Subscription ID</label><div class="query-row"><input id="subscription-id" class="subscription-input" name="subscriptionId" type="text" inputmode="numeric" pattern="[0-9]{6}" autocomplete="off" placeholder="e.g. 123456" required aria-describedby="subscription-help"><button id="lookup-subscription" class="query-button" type="button">Find subscription</button></div>
         <p id="subscription-help" class="help">You can find this ID in your subscription confirmation email, message, or customer dashboard.</p><p id="lookup-status" class="lookup-status" role="status" aria-live="polite"></p>
-        <section id="subscription-details" class="subscription-details is-hidden" aria-labelledby="details-title"><h2 id="details-title">Confirm your subscription</h2><div class="detail-row"><span>Store name</span><strong id="store-name"></strong></div><div class="detail-row"><span>Address</span><strong id="store-address"></strong></div><div class="detail-row"><span>Email</span><strong id="store-email"></strong></div><label class="verify-check"><input id="details-confirmation" type="checkbox" disabled><span>I confirm this store name, address, and email are correct.</span></label></section>
-        <div class="form-actions"><button id="back-to-menu" class="secondary" type="button">Back</button><button id="submit-selection" class="primary" type="submit" disabled>Submit selection</button></div><p id="submission-result" class="submission-result is-hidden" role="status"></p>
+        <section id="subscription-details" class="subscription-details is-hidden" aria-labelledby="details-title"><h2 id="details-title">Confirm your subscription</h2><div class="detail-row"><span>Store name</span><strong id="store-name"></strong></div><div class="detail-row"><span>Location</span><strong id="store-address"></strong></div><div class="detail-row"><span>Email</span><strong id="store-email"></strong></div><label class="verify-check"><input id="details-confirmation" type="checkbox" disabled><span>I confirm this is my store.</span></label>
+          <label id="overwrite-warning" class="verify-check overwrite is-hidden">
+            <input type="checkbox" id="overwrite-confirmation">
+            <span>This store has a pending menu. I want to replace it with this selection and all its prices.</span>
+          </label>
+        </section>
+        <div class="form-actions"><button id="back-to-menu" class="secondary" type="button">Back</button><button id="submit-selection" class="primary" type="submit" disabled>Submit selection</button></div>
       </form>
+      <div id="submission-result" role="status" tabindex="-1" class="subscription-card is-hidden">
+        <p class="step">Pending SiPod review</p>
+        <h1>Menu submitted</h1>
+        <p id="receipt" class="submission-result"></p>
+        <p class="intro">You can submit a replacement until SiPod confirms your menu.</p>
+        <button type="button" id="start-over" class="primary">Choose another menu</button>
+      </div>
     </section>
-    <script>
-      const config = { express:{title:'Express',image:'assets/express.png',menuName:'Menu Exp',machineCode:'A0',caffeine:'Caffeine-free'}, signature:{title:'Signature',image:'assets/signature.png',menuName:'Menu Sig',machineCode:'A0T-NL',caffeine:'Caffeinated'}, craft:{title:'Craft',image:'assets/craft.png',menuName:'Craft.T',machineCode:'A0T+',caffeine:'Caffeinated'}, 'classic-cocktail':{title:'Classic Cocktail',image:'assets/classic-cocktail.png',menuName:'Classic Cocktail',machineCode:'C',caffeine:'Caffeine-free'} };
-      const toppings = [['Crystal Boba','assets/toppings/generated/original-crystal-boba.png'],['Strawberry Popping Boba','assets/toppings/generated/strawberry-popping.png'],['Mango Popping Boba','assets/toppings/generated/mango-popping.png'],['Lychee Jelly','assets/toppings/generated/lychee-coconut.png']];
-      const craftTopping = ['Brown Sugar Crystal Boba','assets/toppings/generated/brown-sugar-agar-boba.png'];
-      const drinkCatalog={ expressRefreshers:['Mango Passionfruit Refresher','Tropical Fruit Refresher','Peach Citrus Refresher','Strawberry Peach Refresher','Double Berry Refresher'], teaRefreshers:['Mango Passionfruit Tea Refresher','Tropical Fruit Tea Refresher','Peach Citrus Tea Refresher','Strawberry Peach Tea Refresher','Double Berry Tea Refresher'], lemonade:['Passionfruit Lemonade','Mango Lemonade','Peach Lemonade','Strawberry Lemonade','Blueberry Lemonade','House Lemonade'], lemonTea:['Passionfruit Lemon Tea','Mango Lemon Tea','Peach Lemon Tea','Strawberry Lemon Tea','Blueberry Lemon Tea','Lemon Green Tea'], teaLatte:['Strawberry Tea Latte','Mango Tea Latte','Peach Tea Latte','Jasmine Green Tea Latte'], craftTeaLatte:['Brown Sugar Tea Latte','Jasmine Tea Latte','Brown Sugar Fresh Milk','Strawberry Tea Latte','Mango Tea Latte','Peach Tea Latte','Matcha Latte','Taro Tea Latte','Thai Tea Latte'], cocktails:['Lemonade Soju','Strawberry Lemonade Soju','Mango Passionfruit Soju','Double Berry Soju','Peach Citrus Soju','Tropical Soju'], highball:['Vodka Soda','Whisky Highball','Tequila Highball','Americano','Tom Collins'], stirred:['Sweet Martini','Old Fashioned','Negroni','Boulevardier'], shaken:['Whisky Sour','Gin Sour','Daiquiri','Margarita'], layered:['Bourbon Sidecar','Tequila Sunrise','Campari & Soda','Vermouth Soda'] };
-      const plans=[...document.querySelectorAll('.plan')], menuImage=document.getElementById('menu-image'), previewTitle=document.getElementById('preview-title'), previewSummary=document.getElementById('preview-summary'), previewMenuName=document.getElementById('preview-menu-name'), previewCode=document.getElementById('preview-code'), previewCaffeine=document.getElementById('preview-caffeine'), alcoholNotice=document.getElementById('alcohol-notice'), selected=document.getElementById('selected-menu'), confirm=document.getElementById('confirm'), acknowledge=document.getElementById('acknowledge'), expressCocktail=document.getElementById('express-cocktail'), signatureTeaLatte=document.getElementById('signature-tea-latte'), signatureCocktail=document.getElementById('signature-cocktail'), menuPage=document.getElementById('menu-page'), bottomBar=document.getElementById('bottom-bar'), toppingsScreen=document.getElementById('toppings-screen'), toppingsMenu=document.getElementById('toppings-menu'), toppingConfig=document.getElementById('toppings-config'), toppingGrid=document.getElementById('topping-grid'), toppingPrice=document.getElementById('topping-price'), toppingCount=document.getElementById('topping-count'), continueToPricing=document.getElementById('continue-to-pricing'), pricingScreen=document.getElementById('drink-pricing-screen'), categoryList=document.getElementById('category-list'), pricingValidation=document.getElementById('pricing-validation'), continueToCombo=document.getElementById('continue-to-combo'), comboScreen=document.getElementById('combo-screen'), comboConfig=document.getElementById('combo-config'), comboUnavailable=document.getElementById('combo-unavailable'), comboYes=document.getElementById('offer-combo-yes'), comboNo=document.getElementById('offer-combo-no'), comboDrink=document.getElementById('combo-drink'), comboSize=document.getElementById('combo-size'), comboPrice=document.getElementById('combo-price'), comboValidation=document.getElementById('combo-validation'), continueToSubscription=document.getElementById('continue-to-subscription'), subscriptionScreen=document.getElementById('subscription-screen'), submissionMenu=document.getElementById('submission-menu'), submissionToppings=document.getElementById('submission-toppings'), submissionPricing=document.getElementById('submission-pricing'), submissionCombo=document.getElementById('submission-combo'), subscriptionForm=document.getElementById('subscription-form'), subscriptionId=document.getElementById('subscription-id'), lookupButton=document.getElementById('lookup-subscription'), lookupStatus=document.getElementById('lookup-status'), details=document.getElementById('subscription-details'), storeName=document.getElementById('store-name'), storeAddress=document.getElementById('store-address'), storeEmail=document.getElementById('store-email'), detailsConfirmation=document.getElementById('details-confirmation'), submitSelection=document.getElementById('submit-selection'), result=document.getElementById('submission-result');
-      let plan='express', selectionLabel='Menu Exp', verifiedSubscriptionId='', toppingsSelection=[], toppingsPrice='1.00', cupSizes='both';
-      const viewMenu=document.getElementById('view-menu'), imageModal=document.getElementById('image-modal'), modalImage=document.getElementById('modal-image'), modalClose=document.getElementById('modal-close');
-      function renderToppings(){const available=plan==='craft'?[...toppings,craftTopping]:toppings;toppingGrid.innerHTML=available.map(([name,image],index)=>`<label class="topping-card"><input type="checkbox" value="${name}" data-index="${index}"><img src="${image}" alt="${name}"><i class="selected-mark">✓</i><span>${name}</span></label>`).join('');toppingsSelection=[];updateToppings();}
-      function menuCategories(){ if(plan==='classic-cocktail')return[['Highball',drinkCatalog.highball],['Stirred',drinkCatalog.stirred],['Shaken',drinkCatalog.shaken],['Layered',drinkCatalog.layered]]; const secondCategory=plan==='express'?['Lemonade',drinkCatalog.lemonade]:['Lemon Tea',drinkCatalog.lemonTea], refreshers=plan==='express'?drinkCatalog.expressRefreshers:drinkCatalog.teaRefreshers, groups=[['Refreshers',refreshers],secondCategory]; if(plan==='craft')groups.push(['Tea Latte',drinkCatalog.craftTeaLatte]); else if(plan==='signature'&&signatureTeaLatte.checked)groups.push(['Tea Latte',drinkCatalog.teaLatte]); if((plan==='express'&&expressCocktail.checked)||(plan==='signature'&&signatureCocktail.checked))groups.push(['Cocktail',drinkCatalog.cocktails]); return groups; }
-      function pricingSizes(){return plan==='classic-cocktail'?['standard']:cupSizes==='both'?['16','22']:[cupSizes];} function sizeClass(size){return size==='standard'||pricingSizes().includes(size)?'':'size-off';} function priceFloor(category,size){return ['Refreshers','Lemon Tea','Lemonade'].includes(category)?(size==='22'?4.99:3.99):0;} function defaultPrice(category,size){if(plan==='classic-cocktail'||category==='Cocktail')return'15.00';if(category==='Tea Latte')return size==='22'?'6.99':'5.99';return size==='22'?'5.99':'4.99';} function priceInput(category,size,role,name='',value){const label=size==='standard'?'Price':`${size} oz`, price=value??defaultPrice(category,size), minimum=priceFloor(category,size), floorNote=minimum?`<p class="price-floor-note">Min. $${minimum.toFixed(2)}</p>`:'';return `<div class="${sizeClass(size)}"><p class="price-label">${label}</p><input class="${role==='category'?'compact-price':'drink-price'}" type="number" min="${minimum}" step="0.01" inputmode="decimal" value="${price}" data-role="${role}" data-category="${category}" data-size="${size}" ${name?`aria-label="${name} ${label.toLowerCase()} price"`:''}>${floorNote}</div>`;}
-      function validatePricing(){const invalid=[...categoryList.querySelectorAll('input[data-category]')].find(input=>{const minimum=priceFloor(input.dataset.category,input.dataset.size);return minimum&&(!input.value||Number(input.value)<minimum);});continueToCombo.disabled=Boolean(invalid);pricingValidation.textContent=invalid?`${invalid.dataset.category} prices cannot be lower than $${priceFloor(invalid.dataset.category,invalid.dataset.size).toFixed(2)} for ${invalid.dataset.size} oz.`:'';return !invalid;} function renderPricing(){const isClassic=plan==='classic-cocktail';pricingScreen.classList.toggle('classic-pricing',isClassic);document.getElementById('pricing-step').textContent=isClassic?'Step 2 of 4':'Step 3 of 5';document.querySelector('.size-choice').classList.toggle('is-hidden',isClassic);document.querySelector('#drink-pricing-title').textContent=isClassic?'Set up drink pricing':'Set up drink sizes & pricing';document.querySelector('.drink-pricing-wrap > .toppings-intro').textContent=isClassic?'Classic Cocktail uses one standard serving size. Set prices by category or customize individual cocktails.':'Select the cup sizes you’ll sell. Recommended prices are pre-filled by category; expand a category to customize individual drinks.';document.getElementById('back-to-toppings').textContent=isClassic?'Back to menu':'Back';categoryList.innerHTML=menuCategories().map(([category,drinks])=>{const singleSize=isClassic||category==='Cocktail';const sizes=singleSize?['standard']:['16','22'];const note=category==='Cocktail'?'<p class="category-note">Cocktails have no size option.</p>':'';return `<article class="category-card ${singleSize?'single-size':''}" data-category-card="${category}"><div class="category-summary"><div class="category-name"><i class="category-icon">◒</i><div>${category}<small>${drinks.length} drinks</small></div></div>${sizes.map(size=>priceInput(category,size,'category')).join('')}</div>${note}<button class="customize-row" type="button" aria-expanded="false">Customize individual drinks (${drinks.length}) <span>⌄</span></button><div class="drink-list is-hidden">${drinks.map(drink=>`<div class="drink-row"><div class="drink-title"><i class="drink-placeholder">Image</i><span>${drink}</span></div>${sizes.map(size=>priceInput(category,size,'drink',drink)).join('')}</div>`).join('')}</div></article>`;}).join('');validatePricing();}
-      function pricingSummary(){const labels=plan==='classic-cocktail'?'Standard cocktail size':cupSizes==='both'?'16 oz + 22 oz':cupSizes+' oz';return `Selling sizes: ${labels} · category pricing configured`;}
-      function variant() { if(plan==='express') return expressCocktail.checked?{image:'assets/express-cocktail.png',menuName:'Menu Exp.S',machineCode:'A0C',summary:'Cocktail add-on',caffeine:'Caffeine-free',alcohol:true}:{image:'assets/express.png',menuName:'Menu Exp',machineCode:'A0',summary:'Base menu',caffeine:'Caffeine-free',alcohol:false}; if(plan==='signature') { if(signatureTeaLatte.checked&&signatureCocktail.checked)return{image:'assets/signature-tea-latte-cocktail.png',menuName:'Menu Sig.T.S',machineCode:'A0TC',summary:'Tea Latte + Cocktail',caffeine:'Caffeinated',alcohol:true}; if(signatureTeaLatte.checked)return{image:'assets/signature-tea-latte.png',menuName:'Menu Sig.T',machineCode:'A0T',summary:'Tea Latte add-on',caffeine:'Caffeinated',alcohol:false}; if(signatureCocktail.checked)return{image:'assets/signature-cocktail.png',menuName:'Menu Sig.S',machineCode:'A0TC-NL',summary:'Cocktail add-on',caffeine:'Caffeinated',alcohol:true}; return{image:'assets/signature.png',menuName:'Menu Sig',machineCode:'A0T-NL',summary:'Base menu',caffeine:'Caffeinated',alcohol:false}; } if(plan==='craft')return{image:'assets/craft.png',menuName:'Craft.T',machineCode:'A0T+',summary:'Base menu',caffeine:'Caffeinated',alcohol:false}; return{image:'assets/classic-cocktail.png',menuName:'Classic Cocktail',machineCode:'C',summary:'Base menu',caffeine:'Caffeine-free',alcohol:true}; }
-      function render() { const current=variant(); selectionLabel=current.menuName; plans.forEach(card=>{const isSelected=card.dataset.plan===plan, mobileVariant=isSelected?current:config[card.dataset.plan];card.classList.toggle('selected',isSelected);card.querySelector('.plan-menu-image').src=mobileVariant.image;card.querySelector('.plan-menu-image').alt=mobileVariant.menuName+' menu preview';card.querySelector('.plan-menu-name').textContent=mobileVariant.menuName;const code=card.querySelector('.plan-menu-code');if(code){code.textContent=mobileVariant.machineCode||'';code.classList.toggle('is-hidden',!mobileVariant.machineCode);}card.querySelector('.plan-menu-caffeine').textContent=mobileVariant.caffeine;}); menuImage.src=current.image; menuImage.alt=current.menuName+' menu preview'; previewTitle.textContent=config[plan].title; previewMenuName.textContent=current.menuName;previewCode.textContent=current.machineCode||'';previewCode.classList.toggle('is-hidden',!current.machineCode); previewCaffeine.textContent=current.caffeine; previewSummary.textContent=current.summary; alcoholNotice.classList.toggle('is-hidden',!current.alcohol); selected.textContent=selectionLabel; confirm.textContent='Confirm '+selectionLabel; confirm.disabled=!acknowledge.checked; confirm.classList.toggle('ready',acknowledge.checked); }
-      function offeringToppings(){return document.querySelector('input[name="offer-toppings"]:checked').value==='yes';} function updateToppings(){toppingsSelection=[...toppingGrid.querySelectorAll('input:checked')].map(input=>input.value); toppingsPrice=toppingPrice.value.trim();const maxed=toppingsSelection.length>=2;toppingGrid.querySelectorAll('input:not(:checked)').forEach(input=>input.disabled=maxed);toppingCount.textContent=toppingsSelection.length?`${toppingsSelection.length} of 2 toppings selected.`:'Choose up to 2 toppings.';continueToPricing.disabled=offeringToppings()&&(!toppingsSelection.length||!toppingsPrice||Number(toppingsPrice)<0);}
-      plans.forEach(card=>card.querySelector('.plan-select').addEventListener('click',()=>{plan=card.dataset.plan;render();})); [expressCocktail,signatureTeaLatte,signatureCocktail].forEach(input=>input.addEventListener('change',render)); acknowledge.addEventListener('change',render); render();
-      function openMenuModal(source,alt){modalImage.src=source;modalImage.alt=alt;imageModal.classList.remove('is-hidden');modalClose.focus();} viewMenu.addEventListener('click',()=>openMenuModal(menuImage.src,menuImage.alt)); document.querySelectorAll('.plan-view-menu').forEach(button=>button.addEventListener('click',()=>{const card=button.closest('.plan'),image=card.querySelector('.plan-menu-image');openMenuModal(image.src,image.alt);})); function closeMenuModal(){imageModal.classList.add('is-hidden');} modalClose.addEventListener('click',closeMenuModal);imageModal.addEventListener('click',event=>{if(event.target===imageModal)closeMenuModal();});document.addEventListener('keydown',event=>{if(event.key==='Escape')closeMenuModal();});
-      confirm.addEventListener('click',()=>{menuPage.classList.add('is-hidden');bottomBar.classList.add('is-hidden');if(plan==='classic-cocktail'){pricingScreen.classList.remove('is-hidden');renderPricing();return;}toppingsMenu.textContent=selectionLabel;renderToppings();toppingsScreen.classList.remove('is-hidden');}); document.querySelectorAll('input[name="offer-toppings"]').forEach(input=>input.addEventListener('change',()=>{toppingConfig.classList.toggle('is-hidden',!offeringToppings());updateToppings();})); toppingGrid.addEventListener('change',updateToppings);toppingPrice.addEventListener('input',updateToppings);document.getElementById('back-to-menu-from-toppings').addEventListener('click',()=>{toppingsScreen.classList.add('is-hidden');menuPage.classList.remove('is-hidden');bottomBar.classList.remove('is-hidden');});
-      continueToPricing.addEventListener('click',()=>{if(continueToPricing.disabled)return;toppingsScreen.classList.add('is-hidden');pricingScreen.classList.remove('is-hidden');renderPricing();}); document.getElementById('back-to-toppings').addEventListener('click',()=>{pricingScreen.classList.add('is-hidden');if(plan==='classic-cocktail'){menuPage.classList.remove('is-hidden');bottomBar.classList.remove('is-hidden');}else toppingsScreen.classList.remove('is-hidden');});
-      document.querySelectorAll('.size-choice button').forEach(button=>button.addEventListener('click',()=>{cupSizes=button.dataset.size;document.querySelectorAll('.size-choice button').forEach(item=>item.classList.toggle('active',item===button));renderPricing();}));
-      categoryList.addEventListener('click',event=>{const button=event.target.closest('.customize-row');if(!button)return;const list=button.nextElementSibling;const open=list.classList.toggle('is-hidden');button.setAttribute('aria-expanded',String(!open));button.querySelector('span').textContent=open?'⌄':'⌃';});
-      categoryList.addEventListener('input',event=>{const input=event.target;if(input.dataset.role==='category')categoryList.querySelectorAll(`input[data-role="drink"][data-category="${input.dataset.category}"][data-size="${input.dataset.size}"]`).forEach(drinkInput=>{drinkInput.value=input.value;});validatePricing();});
-      function offeringCombo(){return document.querySelector('input[name="offer-combo"]:checked').value==='yes';} function comboDrinks(){return menuCategories().filter(([category])=>!['Tea Latte','Cocktail','Highball','Stirred','Shaken','Layered'].includes(category)).flatMap(([,drinks])=>drinks);} function validateCombo(){const invalid=offeringCombo()&&Number(comboPrice.value)<2.99;continueToSubscription.disabled=invalid;comboValidation.textContent=invalid?'Combo price cannot be lower than $2.99.':'';return !invalid;} function renderCombo(){const isClassic=plan==='classic-cocktail', drinks=comboDrinks(), hasEligibleDrinks=drinks.length>0, recommended=drinks.find(drink=>['Passionfruit Lemonade','Passionfruit Lemon Tea'].includes(drink))||drinks[0];comboYes.disabled=!hasEligibleDrinks;comboNo.checked=!hasEligibleDrinks||comboNo.checked;comboUnavailable.classList.toggle('is-hidden',hasEligibleDrinks);comboConfig.classList.toggle('is-hidden',!hasEligibleDrinks||!offeringCombo());if(hasEligibleDrinks){comboDrink.innerHTML=drinks.map(drink=>`<option value="${drink}">${drink}</option>`).join('');comboDrink.value=recommended;comboSize.innerHTML='<option value="16">16 oz</option><option value="22" selected>22 oz</option>';document.getElementById('combo-description').textContent=`Recommended: add a 22 oz ${recommended} for $3.99.`;}document.getElementById('combo-step').textContent=isClassic?'Step 3 of 4':'Step 4 of 5';validateCombo();}
-      continueToCombo.addEventListener('click',()=>{if(continueToCombo.disabled)return;pricingScreen.classList.add('is-hidden');comboScreen.classList.remove('is-hidden');renderCombo();});document.querySelectorAll('input[name="offer-combo"]').forEach(input=>input.addEventListener('change',()=>{comboConfig.classList.toggle('is-hidden',!offeringCombo());validateCombo();}));comboPrice.addEventListener('input',validateCombo);document.getElementById('back-to-pricing').addEventListener('click',()=>{comboScreen.classList.add('is-hidden');pricingScreen.classList.remove('is-hidden');});
-      continueToSubscription.addEventListener('click',()=>{submissionMenu.textContent=selectionLabel;document.getElementById('subscription-step').textContent=plan==='classic-cocktail'?'Final step · 4 of 4':'Final step · 5 of 5';if(offeringToppings()&&plan!=='classic-cocktail'){submissionToppings.textContent=`${toppingsSelection.length} topping${toppingsSelection.length===1?'':'s'} · $${Number(toppingsPrice).toFixed(2)} each`;submissionToppings.classList.remove('is-hidden');}else{submissionToppings.classList.add('is-hidden');}submissionPricing.textContent=pricingSummary();if(offeringCombo()){const size=comboSize.value==='standard'?'standard serving':comboSize.value+' oz';submissionCombo.textContent=`Combo: ${comboDrink.value} · ${size} · $${Number(comboPrice.value).toFixed(2)}`;submissionCombo.classList.remove('is-hidden');}else{submissionCombo.classList.add('is-hidden');}comboScreen.classList.add('is-hidden');subscriptionScreen.classList.remove('is-hidden');subscriptionId.focus();}); document.getElementById('back-to-menu').addEventListener('click',()=>{subscriptionScreen.classList.add('is-hidden');comboScreen.classList.remove('is-hidden');});
-      function resetVerification(){verifiedSubscriptionId='';details.classList.add('is-hidden');detailsConfirmation.checked=false;detailsConfirmation.disabled=true;submitSelection.disabled=true;result.classList.add('is-hidden');} function updateSubmitState(){submitSelection.disabled=!(verifiedSubscriptionId===subscriptionId.value.trim()&&detailsConfirmation.checked);}
-      subscriptionId.addEventListener('input',()=>{resetVerification();lookupStatus.textContent='';});detailsConfirmation.addEventListener('change',updateSubmitState);
-      const demoSubscriptions={ '123456':{ storeName:'SiPod Restaurant', address:'17 Allen Street, New York, NY 10002', email:'hello@sipod.com' } };
-      lookupButton.addEventListener('click',()=>{const id=subscriptionId.value.trim();if(!id){lookupStatus.textContent='Enter your Subscription ID to continue.';subscriptionId.focus();return;}resetVerification();lookupStatus.textContent='Finding subscription…';lookupButton.disabled=true;const subscription=demoSubscriptions[id];if(subscription){verifiedSubscriptionId=id;storeName.textContent=subscription.storeName;storeAddress.textContent=subscription.address;storeEmail.textContent=subscription.email;details.classList.remove('is-hidden');detailsConfirmation.disabled=false;lookupStatus.textContent='';}else{lookupStatus.textContent='We couldn’t find a subscription with that ID. Please check the ID and try again.';}lookupButton.disabled=false;});
-      subscriptionForm.addEventListener('submit',event=>{event.preventDefault();if(submitSelection.disabled)return;const toppingNote=offeringToppings()?` with ${toppingsSelection.length} topping${toppingsSelection.length===1?'':'s'} at $${Number(toppingsPrice).toFixed(2)} each`:'';/* POST { subscriptionId:verifiedSubscriptionId, menu:selectionLabel, toppings:toppingsSelection, toppingPrice, cupSizes, drinkPrices } to your API/CRM here. */result.textContent='Thanks — '+selectionLabel+toppingNote+' is ready to be submitted for '+storeName.textContent+'.';result.classList.remove('is-hidden');});
-    </script>
-    <script>
-      const productImages = {
-        'Mango Passionfruit Refresher':'assets/drinks/mango-passionfruit-refresher.png',
-        'Tropical Fruit Refresher':'assets/drinks/tropical-fruit-refresher.png',
-        'Peach Citrus Refresher':'assets/drinks/peach-citrus-refresher.png',
-        'Strawberry Peach Refresher':'assets/drinks/strawberry-peach-refresher.png',
-        'Double Berry Refresher':'assets/drinks/double-berry-refresher.png',
-        'Passionfruit Lemonade':'assets/drinks/passionfruit-lemonade.png',
-        'Mango Lemonade':'assets/drinks/mango-lemonade.png',
-        'Peach Lemonade':'assets/drinks/peach-lemonade.png',
-        'Strawberry Lemonade':'assets/drinks/strawberry-lemonade.png',
-        'Blueberry Lemonade':'assets/drinks/blueberry-lemonade.png',
-        'House Lemonade':'assets/drinks/house-lemonade.png',
-        'Strawberry Tea Latte':'assets/drinks/strawberry-tea-latte.png',
-        'Mango Tea Latte':'assets/drinks/mango-tea-latte.png',
-        'Peach Tea Latte':'assets/drinks/peach-tea-latte.png',
-        'Jasmine Green Tea Latte':'assets/drinks/jasmine-tea-latte.png'
-      };
-
-      function productImageMarkup(drink, category) {
-        const sharedProduct = drink
-          .replace(' Tea Refresher', ' Refresher')
-          .replace(' Lemon Tea', ' Lemonade');
-        const image = productImages[sharedProduct] || productImages[drink] || (drink === 'Lemon Green Tea' ? productImages['House Lemonade'] : '');
-        if (image) return `<img class="drink-image" src="${image}" alt="${drink}">`;
-
-        const menuThumbnail = plan === 'classic-cocktail'
-          ? 'assets/classic-cocktail.png'
-          : category === 'Cocktail'
-            ? (plan === 'express' ? 'assets/express-cocktail.png' : 'assets/signature-cocktail.png')
-            : 'assets/classic-cocktail.png';
-        return `<img class="drink-image drink-menu-thumb" src="${menuThumbnail}" alt="${drink}">`;
-      }
-
-      function renderPricing() {
-        const isClassic = plan === 'classic-cocktail';
-        pricingScreen.classList.toggle('classic-pricing', isClassic);
-        document.getElementById('pricing-step').textContent = isClassic ? 'Step 2 of 4' : 'Step 3 of 5';
-        document.querySelector('.size-choice').classList.toggle('is-hidden', isClassic);
-        document.querySelector('#drink-pricing-title').textContent = isClassic ? 'Set up drink pricing' : 'Set up drink sizes & pricing';
-        document.querySelector('.drink-pricing-wrap > .toppings-intro').textContent = isClassic
-          ? 'Classic Cocktail uses one standard serving size. Set prices by category or customize individual cocktails.'
-          : 'Select the cup sizes you’ll sell. Recommended prices are pre-filled by category; expand a category to customize individual drinks.';
-        document.getElementById('back-to-toppings').textContent = isClassic ? 'Back to menu' : 'Back';
-
-        categoryList.innerHTML = menuCategories().map(([category, drinks]) => {
-          const singleSize = isClassic || category === 'Cocktail';
-          const sizes = singleSize ? ['standard'] : ['16', '22'];
-          const note = category === 'Cocktail' ? '<p class="category-note">Cocktails have no size option.</p>' : '';
-          return `<article class="category-card ${singleSize ? 'single-size' : ''}" data-category-card="${category}">
-            <div class="category-summary"><div class="category-name"><i class="category-icon">◒</i><div>${category}<small>${drinks.length} drinks</small></div></div>${sizes.map(size => priceInput(category, size, 'category')).join('')}</div>
-            ${note}<button class="customize-row" type="button" aria-expanded="false">Customize individual drinks (${drinks.length}) <span>⌄</span></button>
-            <div class="drink-list is-hidden">${drinks.map(drink => `<div class="drink-row"><div class="drink-title">${productImageMarkup(drink, category)}<span>${drink}</span></div>${sizes.map(size => priceInput(category, size, 'drink', drink)).join('')}</div>`).join('')}</div>
-          </article>`;
-        }).join('');
-        validatePricing();
-      }
-    </script>
-    <script>
-      Object.assign(productImages, {
-        'Lemonade Soju': 'assets/drinks/soju/lemonade-soju.png',
-        'Strawberry Lemonade Soju': 'assets/drinks/soju/strawberry-lemonade-soju.png',
-        'Mango Passionfruit Soju': 'assets/drinks/soju/tropical-soju.png',
-        'Double Berry Soju': 'assets/drinks/soju/double-berry-soju.png',
-        'Peach Citrus Soju': 'assets/drinks/soju/peach-citrus-soju.png',
-        'Tropical Soju': 'assets/drinks/soju/mango-passionfruit-soju.png',
-        'Vodka Soda': 'assets/drinks/classic-named/Vodka Soda.png',
-        'Whisky Highball': 'assets/drinks/classic-named/Whisky Highball.png',
-        'Tequila Highball': 'assets/drinks/classic-named/Tequila Highball.png',
-        'Americano': 'assets/drinks/classic-named/Americano.png',
-        'Tom Collins': 'assets/drinks/classic-named/Tom Collins.png',
-        'Sweet Martini': 'assets/drinks/classic-named/Sweet Martini.png',
-        'Old Fashioned': 'assets/drinks/classic-named/Old Fashioned.png',
-        'Negroni': 'assets/drinks/classic-named/Negroni.png',
-        'Boulevardier': 'assets/drinks/classic-named/Boulevardier.png',
-        'Bourbon Sidecar': 'assets/drinks/classic-named/Bourbon Sidecar.png',
-        'Whisky Sour': 'assets/drinks/classic-named/Whisky Sour.png',
-        'Gin Sour': 'assets/drinks/classic-named/Gin Sour.png',
-        'Daiquiri': 'assets/drinks/classic-named/Daiquiri.png',
-        'Margarita': 'assets/drinks/classic-named/Margarita.png',
-        'Tequila Sunrise': 'assets/drinks/classic-named/Tequila Sunrise.png',
-        'Campari & Soda': 'assets/drinks/classic-named/Campari & Soda.png',
-        'Vermouth Soda': 'assets/drinks/classic-named/Vermouth Soda.png'
-      });
-
-      function priceFloor(category, size) {
-        if (['Refreshers', 'Lemon Tea', 'Lemonade'].includes(category)) {
-          return size === '22' ? 4.99 : 3.99;
-        }
-        if (category === 'Tea Latte') return size === '22' ? 5.99 : 4.99;
-        return 0;
-      }
-
-      if (!document.getElementById('combo-minimum-note')) {
-        comboPrice.insertAdjacentHTML('afterend', '<small id="combo-minimum-note" class="combo-minimum">Min. $2.99</small>');
-      }
-
-      const initialRenderCombo = renderCombo;
-      let comboDefaultApplied = false;
-      renderCombo = function () {
-        if (!comboDefaultApplied) {
-          comboYes.checked = true;
-          comboDefaultApplied = true;
-        }
-        initialRenderCombo();
-      };
-    </script>
+    <script type="module" src="./app.js"></script>
   </body>
 </html>
