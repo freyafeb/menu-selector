@@ -54,6 +54,8 @@
       .subscription-card .chosen-menu { margin-bottom:12px; }
       .subscription-card .field-label { margin-top:24px; }
       .price-review { font-size:.87rem; margin:14px 0; }
+      .price-review s { color:var(--muted); }
+      .price-review strong { color:var(--green-deep); }
       .price-review summary { cursor:pointer; font-weight:700; color:var(--green-deep); }
       .price-review table { width:100%; border-collapse:collapse; font-variant-numeric:tabular-nums; }
       .price-review td { padding:8px 0; border-bottom:1px solid #eee; }
@@ -123,7 +125,7 @@
     </section>
     <section id="subscription-screen" class="subscription-screen is-hidden" aria-labelledby="subscription-title">
       <form id="subscription-form" class="subscription-card">
-        <p id="subscription-step" class="step">Final step · 4 of 4</p><h1 id="subscription-title">Check your store</h1><p class="intro">Review your prices and enter your six-digit subscription ID. We’ll show partial store details for privacy.</p>
+        <p id="subscription-step" class="step">Final step · 4 of 4</p><h1 id="subscription-title">Check your store</h1><p class="intro">Review your prices and enter your six-digit subscription ID. Check your store name, location and masked email before submitting.</p>
         <div class="chosen-menu"><span>Selected menu</span><strong id="submission-menu">Express</strong></div>
         <p id="submission-toppings" class="chosen-toppings is-hidden"></p>
         <p id="submission-pricing" class="chosen-toppings"></p><p id="submission-combo" class="chosen-toppings"></p>

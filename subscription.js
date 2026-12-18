@@ -1,4 +1,4 @@
-const api = 'https://stagingcore.sipod.com/rest/v1/marketing/menu-selector';
+const api = 'https://core.sipod.com/rest/v1/marketing/menu-selector';
 const $ = (id) => document.getElementById(id);
 const show = (node, visible) => node.classList.toggle('is-hidden', !visible);
 

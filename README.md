@@ -2,7 +2,7 @@
 
 Static site for [GitHub Pages](https://freyafeb.github.io/menu-selector/). Serve the root over HTTP or HTTPS so the browser can load the JavaScript modules and the local `menu-code-mapping.json`. No build step is required.
 
-The API base in `subscription.js` points to SiCore **staging**. The hosting origin must be permitted by SiCore CORS. A successful submission writes to the staging database. Use a designated test subscription for live checks.
+The API base in `subscription.js` points to SiCore **production**. The hosting origin must be permitted by SiCore CORS. Submissions write to production. Use mocked requests for local tests.
 
 Draft selections are stored in session storage for this tab. Lookup results and subscription IDs are excluded. The final step uses the revision returned by lookup, and replacing an existing pending menu requires a separate confirmation.
 

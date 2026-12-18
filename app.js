@@ -32,7 +32,7 @@ const options = {
   latte: 'signature-tea-latte',
   signatureCocktail: 'signature-cocktail',
 };
-const storageKey = 'sipod.menu-selector.staging.v1';
+const storageKey = 'sipod.menu-selector.production.v1';
 const defaults = () => ({
   step: 'menu',
   plan: 'express',
@@ -405,10 +405,18 @@ function renderSummary() {
       const cell = row.insertCell();
       for (const size of groupSizes(group, data)) {
         const applied = payload.combo && group.id === data.comboId && size === data.comboSize;
-        const amount = applied ? payload.combo.price_cents : cents(priceValue(data, group, size));
+        const regular = dollars(cents(priceValue(data, group, size)));
         const line = document.createElement('div');
-        line.textContent =
-          (group.standard ? '' : sizes[size] + ' · ') + dollars(amount) + (applied ? ' (combo)' : '');
+        line.textContent = group.standard ? '' : sizes[size] + ' · ';
+        if (applied) {
+          const original = document.createElement('s');
+          original.textContent = regular;
+          const comboPrice = document.createElement('strong');
+          comboPrice.textContent = 'Combo ' + dollars(payload.combo.price_cents);
+          line.append('Regular ', original, document.createElement('br'), comboPrice);
+        } else {
+          line.append(regular);
+        }
         cell.append(line);
       }
       return row;
